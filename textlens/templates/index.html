@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TextLens — Extract Text from Images</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="bg-orb orb1"></div><div class="bg-orb orb2"></div><div class="bg-orb orb3"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <svg width="34" height="34" viewBox="0 0 34 34" fill="none"><rect width="34" height="34" rx="10" fill="url(#g)"/><path d="M9 11V9h6M25 11V9h-6M9 23v2h6M25 23v2h-6M12 17h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="g" x1="0" y1="0" x2="34" y2="34"><stop stop-color="#7c5cff"/><stop offset="1" stop-color="#16d9c0"/></linearGradient></defs></svg>
+    <span>Text<b>Lens</b></span>
+  </div>
+  <button class="ghost" id="historyBtn">History</button>
+</header>
+
+<main>
+  <section class="hero" id="hero">
+    <h1>Turn any image into <span class="grad">editable text</span></h1>
+    <p>Drop a photo, scan or screenshot. TextLens cleans it up with computer vision and reads every line in seconds.</p>
+
+    <div class="drop" id="drop" tabindex="0">
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="drop-icon">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 15v3a2 2 0 002 2h12a2 2 0 002-2v-3"/></svg>
+      </div>
+      <div class="drop-title">Drag &amp; drop an image here</div>
+      <div class="drop-sub">or click to browse &middot; paste with <kbd>Ctrl</kbd>+<kbd>V</kbd> &middot; PNG, JPG, WEBP, BMP, TIFF</div>
+    </div>
+
+    <div class="options">
+      <span class="opt-label">Enhance</span>
+      <label class="chip"><input type="checkbox" id="o_deskew" checked><span>Auto-straighten</span></label>
+      <label class="chip"><input type="checkbox" id="o_contrast" checked><span>Boost contrast</span></label>
+      <label class="chip"><input type="checkbox" id="o_denoise"><span>Remove noise</span></label>
+      <label class="chip"><input type="checkbox" id="o_binarize"><span>Black &amp; white</span></label>
+      <label class="chip"><input type="checkbox" id="o_sharpen"><span>Sharpen</span></label>
+    </div>
+  </section>
+
+  <section class="loading hidden" id="loading">
+    <div class="scanner"><div class="scan-line"></div><img id="loadingImg" alt=""></div>
+    <p>Reading your image&hellip;</p>
+  </section>
+
+  <section class="results hidden" id="results">
+    <div class="stats" id="stats"></div>
+
+    <div class="split">
+      <div class="card viewer">
+        <div class="card-head">
+          <h3>Image</h3>
+          <div class="seg" id="viewSeg">
+            <button data-v="original" class="on">Original</button>
+            <button data-v="processed">Enhanced</button>
+          </div>
+          <label class="toggle"><input type="checkbox" id="showBoxes" checked><span>Show detected text</span></label>
+        </div>
+        <div class="stage" id="stage"><img id="stageImg" alt=""><div id="boxLayer"></div></div>
+        <div class="steps" id="steps"></div>
+      </div>
+
+      <div class="card output">
+        <div class="card-head">
+          <div class="tabs" id="tabs">
+            <button data-t="text" class="on">Text</button>
+            <button data-t="lines">Lines</button>
+          </div>
+          <div class="actions">
+            <button class="btn small" id="copyBtn">Copy</button>
+            <div class="menu">
+              <button class="btn small primary" id="dlBtn">Download ▾</button>
+              <div class="menu-list hidden" id="dlMenu">
+                <button data-f="txt">Text (.txt)</button>
+                <button data-f="docx">Word (.docx)</button>
+                <button data-f="pdf">PDF (.pdf)</button>
+                <button data-f="json">JSON with boxes</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <textarea id="textOut" spellcheck="false" placeholder="Extracted text appears here — you can edit it."></textarea>
+        <div id="linesOut" class="lines hidden"></div>
+        <div class="legend"><i class="dot hi"></i>High <i class="dot mid"></i>Medium <i class="dot lo"></i>Check this line</div>
+      </div>
+    </div>
+
+    <div class="again"><button class="btn" id="againBtn">Scan another image</button></div>
+  </section>
+</main>
+
+<aside class="drawer hidden" id="drawer">
+  <div class="drawer-head"><h3>Recent scans</h3><button class="ghost" id="closeDrawer">✕</button></div>
+  <div id="historyList"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+<footer>TextLens &middot; Computer Vision OCR &middot; Python, OpenCV &amp; ONNX</footer>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
